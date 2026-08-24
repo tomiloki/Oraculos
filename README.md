@@ -58,8 +58,36 @@ copias.
 | [Engram](https://github.com/Gentleman-Programming/engram) | Memoria persistente entre sesiones del agente | En uso |
 | [Agent Teams Lite](https://github.com/Gentleman-Programming/agent-teams-lite) | Desarrollo dirigido por especificación con subagentes (las skills `sdd-*`) | En uso |
 | [Superpowers](https://github.com/anthropics/claude-plugins-official) | Protocolos de trabajo: brainstorming, depuración sistemática, verificación previa | En uso |
-| [Gentleman-Skills](https://github.com/Gentleman-Programming/Gentleman-Skills) | Skills por framework, curadas y de comunidad | Referencia; se instala lo que haga falta |
+| [code-slop](https://github.com/AsyrafHussin/agent-skills) | Detecta patrones de código generado por IA: narración en comentarios, nombres genéricos, interfaces prematuras, exceso defensivo, tests que mockean todo. 24 reglas en 6 categorías | Por instalar |
+| [Gentleman-Skills](https://github.com/Gentleman-Programming/Gentleman-Skills) | Skills por framework, curadas y de comunidad | Referencia; ver la tabla por stack |
 | [Guardian Angel](https://github.com/Gentleman-Programming/gentleman-guardian-angel) | Revisión de código agnóstica al proveedor | Por evaluar → [hipótesis](hipotesis/revision-multiproveedor.md) |
+
+### Por stack, cuando haga falta
+
+Skills que dependen del lenguaje o del framework. **No van en el arsenal global:**
+se copian al `.claude/skills/` del proyecto que las necesita, para que queden
+versionadas con él y las tenga cualquiera que lo clone.
+
+No es por ahorrar contexto — diez skills son unos 500 tokens y eso no se nota.
+Es por propiedad: una skill del proyecto viaja con el proyecto y se ve en una
+revisión; una copia personal no la tiene nadie más y envejece en silencio.
+
+| Stack | Skills | Fuente |
+| --- | --- | --- |
+| React / TypeScript | `react-19`, `typescript`, `tailwind-4`, `zod-4`, `zustand-5` | [Gentleman-Skills](https://github.com/Gentleman-Programming/Gentleman-Skills) |
+| Pruebas de extremo a extremo | `playwright` | [Gentleman-Skills](https://github.com/Gentleman-Programming/Gentleman-Skills) |
+| PHP / Laravel | `laravel-best-practices`, `laravel-testing`, `laravel-owasp-security`, `laravel-queues`, `php-best-practices` | [AsyrafHussin/agent-skills](https://github.com/AsyrafHussin/agent-skills) |
+| Laravel + React juntos | `laravel-inertia-react` | [AsyrafHussin/agent-skills](https://github.com/AsyrafHussin/agent-skills) |
+
+```bash
+mkdir -p .claude/skills
+cp -r <repo-clonado>/curated/react-19 .claude/skills/
+```
+
+**De a una, nunca paquetes completos.** Hay repos con más de cincuenta skills, y
+algunos incluyen versiones propias de `brainstorming`, `writing-plans` o
+`executing-plans` que chocan con las que ya trae Superpowers: quedan dos skills
+peleando por el mismo disparador y el agente elige cualquiera.
 
 ### En el radar
 
