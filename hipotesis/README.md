@@ -19,4 +19,5 @@ admisión: dolor concreto, artefacto mínimo y evidencia de lo que detectó.
 
 | Hipótesis | Qué resolvería |
 | --- | --- |
+| [Revisión multiproveedor](revision-multiproveedor.md) | Que la coincidencia entre dos jueces signifique algo, usando modelos distintos. |
 | [Sensores web](sensores-web.md) | Leer sitios que bloquean a los agentes, y ver contenido según región. |
