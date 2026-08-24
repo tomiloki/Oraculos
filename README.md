@@ -41,7 +41,53 @@ justamente lo que este repositorio existe para evitar.
 | **Opinión** | Juicio emitido por un modelo sobre su propio trabajo o el de otro modelo del mismo tipo. Útil, pero no es evidencia. |
 | **Protocolo de entrega** | Lo que un agente debe dejar escrito al terminar, además del código. |
 
+## Arsenal
+
+Este repositorio no aspira a inventar todo. La mayor parte del trabajo bueno en
+esta área ya está hecha por otros, y copiarla sería empeorarla: una copia nace
+desactualizada y nadie se entera. Así que el arsenal tiene dos capas, y la
+diferencia entre ellas es quién puso la evidencia.
+
+### Instalado
+
+Herramientas de terceros, mantenidas por sus autores. Acá van enlaces, nunca
+copias.
+
+| Herramienta | Qué hace | Estado |
+| --- | --- | --- |
+| [Engram](https://github.com/Gentleman-Programming/engram) | Memoria persistente entre sesiones del agente | En uso |
+| [Agent Teams Lite](https://github.com/Gentleman-Programming/agent-teams-lite) | Desarrollo dirigido por especificación con subagentes (las skills `sdd-*`) | En uso |
+| [Superpowers](https://github.com/anthropics/claude-plugins-official) | Protocolos de trabajo: brainstorming, depuración sistemática, verificación previa | En uso |
+| [Gentleman-Skills](https://github.com/Gentleman-Programming/Gentleman-Skills) | Skills por framework, curadas y de comunidad | Referencia; se instala lo que haga falta |
+| [Guardian Angel](https://github.com/Gentleman-Programming/gentleman-guardian-angel) | Revisión de código agnóstica al proveedor | Por evaluar → [hipótesis](hipotesis/revision-multiproveedor.md) |
+
+### En el radar
+
+Trabajo ajeno que resuelve problemas de este repositorio y todavía no se probó.
+Está acá para no reinventarlo.
+
+| Fuente | Qué aporta |
+| --- | --- |
+| [Acceptance Pipeline Specification](https://github.com/unclebob/Acceptance-Pipeline-Specification) | Mutación de aceptación: cambiar los valores de ejemplo de un Gherkin y ver si el test sigue pasando. Si pasa, el test no estaba conectado a nada. |
+| [clj-mutate](https://github.com/unclebob/clj-mutate) · [dependency-checker](https://github.com/unclebob/dependency-checker) | Oráculos mecánicos: mutación y verificación de dependencias entre módulos |
+| [Receipt-Driven Development](https://github.com/Gentleman-Programming/gentle-ai) | Protocolo transaccional que prueba que la revisión ocurrió y quién autorizó la entrega |
+
+### Las tres familias
+
+Ordenar lo ajeno sirvió para ver dónde está el hueco:
+
+| Familia | Qué es | Dónde vive |
+| --- | --- | --- |
+| **Mecánicos** | Fallan solos, sin que nadie opine: tests, mutación, verificadores | Uncle Bob |
+| **De juicio** | Otro modelo opinando sobre el trabajo | Guardian Angel, RDD |
+| **Perceptuales** | Un artefacto que una persona verifica en segundos | Casi vacía |
+
+La tercera es la única donde quien decide es una persona mirando, y es la que
+este repositorio construye.
+
 ## Patrones
+
+Lo propio: construido o adaptado, y admitido solo con evidencia.
 
 | Patrón | Qué verifica |
 | --- | --- |
