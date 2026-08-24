@@ -1,0 +1,131 @@
+<meta charset="utf-8">
+<title>Blink</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0f0f0f;color:#fff;font:14px system-ui,sans-serif;
+ display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+.top{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:9px 14px;background:#1b1b1b}
+select{background:#2a2a2a;color:#fff;border:1px solid #3d3d3d;border-radius:6px;
+ padding:7px 11px;font:inherit;max-width:44vw}
+.cod{position:relative;background:#2a2a2a;color:#8fd19e;border:1px solid #3d3d3d;
+ border-radius:6px;padding:7px 13px;font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;
+ cursor:pointer;letter-spacing:.02em}
+.cod:hover{background:#383838}
+.cod[data-msg]::after{content:attr(data-msg);position:absolute;left:50%;top:calc(100% + 6px);
+ transform:translateX(-50%);background:#2e7d32;color:#fff;font:600 11px system-ui;
+ letter-spacing:.04em;padding:4px 9px;border-radius:5px;white-space:nowrap;z-index:2}
+.sello{margin-left:auto;font:700 14px system-ui;letter-spacing:.08em;
+ padding:7px 20px;border-radius:6px;min-width:112px;text-align:center}
+.sello[data-v="a"]{background:#3a3a3a;color:#ddd}
+.sello[data-v="d"]{background:#2e7d32;color:#fff}
+
+.vis{flex:1 1 auto;min-height:0;overflow:auto;background:#000;
+ display:flex;justify-content:center;align-items:flex-start}
+.vis img{display:block;height:auto;image-rendering:auto}
+.vis img.off{display:none}
+
+.bot{flex:0 0 auto;display:flex;gap:9px;padding:9px 14px;background:#1b1b1b;align-items:center}
+button{background:#2a2a2a;color:#fff;border:1px solid #3d3d3d;border-radius:6px;
+ padding:11px 24px;font:600 15px system-ui;cursor:pointer}
+button:hover{background:#383838}
+button.flecha{padding:11px 17px}
+.pos{color:#9a9a9a;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;margin-left:6px}
+.hint{color:#7a7a7a;font-size:12px;margin-left:auto}
+</style>
+
+<div class="top">
+ <select id="sel"></select>
+ <button class="cod" id="cod" title="Copiar identificador"></button>
+ <span class="sello" id="sello" data-v="a">ANTES</span>
+</div>
+
+<div class="vis" id="vis">
+ <img id="imgAnt"><img id="imgDes" class="off">
+</div>
+
+<div class="bot">
+ <button id="tog">&#8644;&nbsp; Cambiar</button>
+ <button class="flecha" id="prev">&#8592;</button>
+ <button class="flecha" id="next">&#8594;</button>
+ <span class="pos" id="pos"></span>
+ <span class="hint">espacio = cambiar &nbsp;&#183;&nbsp; el scroll no se pierde</span>
+</div>
+
+<script>
+const P=[/*BLINK:DATOS*/];
+
+// Conjunto cerrado de viewports. Un sufijo desconocido se muestra crudo,
+// para que un identificador mal formado sea visible y no silencioso.
+const VIEWPORTS={d:'Escritorio',m:'Móvil'};
+const vpDe=id=>{const s=id.slice(id.lastIndexOf('-')+1);return VIEWPORTS[s]||s};
+
+let i=0,lado='ant';
+const $=x=>document.getElementById(x);
+
+P.forEach((p,n)=>{const o=document.createElement('option');
+ o.value=n;o.textContent=p.id+' · '+p.t+' · '+vpDe(p.id);$('sel').appendChild(o)});
+
+function ancho(){
+ // A su tamano real, sin pasarse del ancho disponible: reducir es nitido,
+ // agrandar es lo que pixelaba.
+ return Math.min(P[i].w,$('vis').clientWidth)+'px';
+}
+
+function dibujar(){
+ const p=P[i];
+ $('imgAnt').src='data:image/webp;base64,'+p.ant;
+ $('imgDes').src='data:image/webp;base64,'+p.des;
+ $('imgAnt').style.width=$('imgDes').style.width=ancho();
+ $('sel').value=i;
+ $('cod').textContent=p.id;
+ $('pos').textContent=(i+1)+'/'+P.length;
+ mostrar();
+}
+
+function mostrar(){
+ const y=$('vis').scrollTop;
+ const esAnt=lado==='ant';
+ $('imgAnt').classList.toggle('off',!esAnt);
+ $('imgDes').classList.toggle('off',esAnt);
+ $('sello').dataset.v=esAnt?'a':'d';
+ $('sello').textContent=esAnt?'ANTES':'DESPUES';
+ $('vis').scrollTop=y;          // la vista no se mueve al alternar
+}
+
+function alternar(){lado=lado==='ant'?'des':'ant';mostrar()}
+function ir(k){const y=$('vis').scrollTop;i=(i+k+P.length)%P.length;dibujar();$('vis').scrollTop=y}
+
+$('tog').onclick=alternar;
+$('prev').onclick=()=>ir(-1);
+$('next').onclick=()=>ir(1);
+$('sel').onchange=e=>{i=+e.target.value;dibujar();$('vis').scrollTop=0};
+$('vis').onclick=alternar;
+
+async function copiar(){
+ const b=$('cod');
+ let ok=false;
+ try{await navigator.clipboard.writeText(P[i].id);ok=true}catch(e){}
+ if(!ok){
+  // Degradacion: si el portapapeles esta bloqueado, dejar el texto
+  // seleccionado para que Ctrl+C funcione.
+  const r=document.createRange();r.selectNodeContents(b);
+  const s=getSelection();s.removeAllRanges();s.addRange(r);
+ }
+ b.dataset.msg=ok?'copiado':'seleccionado · Ctrl+C';
+ clearTimeout(b._t);b._t=setTimeout(()=>delete b.dataset.msg,1400);
+ // Sin esto el boton queda enfocado y la barra espaciadora lo vuelve a
+ // pulsar en vez de alternar antes/despues.
+ b.blur();
+}
+$('cod').onclick=copiar;
+
+addEventListener('resize',()=>{$('imgAnt').style.width=$('imgDes').style.width=ancho()});
+addEventListener('keydown',e=>{
+ if(e.key===' '){e.preventDefault();alternar()}
+ if(e.key==='ArrowLeft'){e.preventDefault();ir(-1)}
+ if(e.key==='ArrowRight'){e.preventDefault();ir(1)}});
+
+dibujar();
+</script>
